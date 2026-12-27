@@ -195,6 +195,7 @@ export function ChatWidget() {
               <Send size={16} />
             </button>
           </form>
+          <p className="px-3 pb-2.5 text-xs text-muted">Questions are saved in server logs, so leave out anything private.</p>
         </div>
       )}
     </>

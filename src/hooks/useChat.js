@@ -2,19 +2,10 @@ import { useCallback, useRef, useState } from "react";
 import { CHATBOT_API_URL, SOCIAL_LINKS } from "../data/content";
 import { matchFaq, QUESTION_CATEGORIES, ESCALATION_PATTERN } from "../data/chatbotFaq";
 import { trackEvent } from "../lib/analytics";
+import { VISIT } from "../lib/visit";
+import { saysItDoesntKnow } from "../../lambda/chatbot/signals.js";
 
 const MAX_CLIENT_ACTION_ROUNDTRIPS = 4;
-
-// Best-effort client-side signal that Claude couldn't really answer —
-// mirrors the system prompt's own instruction to admit it doesn't know
-// rather than guessing. Verified against real replies rather than assumed:
-// Claude paraphrases the "suggest the contact form" part freely, so
-// requiring that exact phrase missed real fallbacks in testing — this
-// matches on the admission-of-gap phrasing instead, which showed up
-// consistently. Not exhaustive (a model reply is free text), just a
-// useful proxy for "how often are we coming up short," not a hard classifier.
-const FALLBACK_PATTERN =
-  /\b(i don't have (that|this|those) (information|details)|not something i have|not documented|i'm not (sure|certain)|i don't know)\b/i;
 
 // Client-side tools the backend can hand control back for — see
 // lambda/chatbot/tools.js's CLIENT_TOOL_NAMES for the server-side half of
@@ -53,7 +44,7 @@ function logFaqConversation(question, answer) {
   fetch(CHATBOT_API_URL, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ logOnly: true, question, answer }),
+    body: JSON.stringify({ logOnly: true, question, answer, ...VISIT }),
   }).catch(() => {});
 }
 
@@ -86,14 +77,14 @@ export function useChat() {
         const res = await fetch(CHATBOT_API_URL, {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ messages: historyRef.current }),
+          body: JSON.stringify({ messages: historyRef.current, ...VISIT }),
         });
         const data = await res.json();
 
         historyRef.current = [...historyRef.current, data.assistantMessage];
         const replyText = textOf(data.assistantMessage.content);
         appendDisplay("assistant", replyText);
-        if (FALLBACK_PATTERN.test(replyText)) trackEvent("chatbot_fallback");
+        if (saysItDoesntKnow(replyText)) trackEvent("chatbot_fallback");
 
         if (data.status !== "needs_client_action") break;
 

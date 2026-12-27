@@ -1,6 +1,7 @@
 // chatbotFaq.js is the portfolio's own file, copied in by scripts/deploy-demo.sh,
-// so this page always runs the same word rules as the real chatbot.
+// so this page always runs the same word rules as the real chatbot. So is visit.js.
 import { matchFaq } from "./chatbotFaq.js";
+import { VISIT } from "./visit.js";
 
 const API_URL = "https://sqhjzyzhw2.execute-api.ap-southeast-2.amazonaws.com/chat";
 const PORTFOLIO_URL = "https://www.pragyakumari.com/";
@@ -353,11 +354,20 @@ async function askServer(messages) {
   const response = await fetch(API_URL, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ messages }),
+    body: JSON.stringify({ messages, ...VISIT }),
   });
   const data = await response.json();
   if (!data.assistantMessage) throw new Error(`Chatbot returned ${response.status}`);
   return { data, limited: response.status === 429 };
+}
+
+// A word rule never reaches my server, so tell it what was asked. Nothing waits on this.
+function logRuleAnswer(question, answer) {
+  fetch(API_URL, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ logOnly: true, question, answer, ...VISIT }),
+  }).catch(() => {});
 }
 
 async function askLive(question) {
@@ -368,6 +378,7 @@ async function askLive(question) {
 
   if (faq) {
     liveHistory = [...history, { role: "assistant", content: [{ type: "text", text: faq.text }] }];
+    logRuleAnswer(question, faq.text);
     return answerByRule(question, "live", faq, ms, id, true);
   }
 

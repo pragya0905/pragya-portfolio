@@ -1,12 +1,17 @@
 import { DynamoDBClient, UpdateItemCommand } from "@aws-sdk/client-dynamodb";
-import { TOOLS, CLIENT_TOOL_NAMES, runServerTool } from "./tools.js";
-import { SYSTEM_PROMPT } from "./context.js";
+import { converse, textResponse } from "./agent.mjs";
+import { saysItDoesntKnow } from "./signals.js";
+import { SYSTEM_PROMPT, PROMPT_WITHOUT_SKILLS_RULE } from "./context.js";
 
 const ddb = new DynamoDBClient({});
 const RATE_LIMIT_TABLE = process.env.RATE_LIMIT_TABLE || "portfolio-chatbot-ratelimit";
 const RATE_LIMIT_MAX = Number(process.env.RATE_LIMIT_MAX || 20);
-const MODEL = "claude-haiku-4-5-20251001";
-const MAX_TOOL_ITERATIONS = 4;
+const MAX_LOGGED_QUESTION = 500;
+const MAX_LOGGED_ANSWER = 2000;
+const VISIT_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+
+// Which PJ a test run talks to (evals/run.mjs).
+const EVAL_PROMPTS = { today: SYSTEM_PROMPT, "no-skills-rule": PROMPT_WITHOUT_SKILLS_RULE };
 
 const JSON_HEADERS = { "content-type": "application/json" };
 
@@ -16,6 +21,15 @@ const JSON_HEADERS = { "content-type": "application/json" };
 // short-circuit anyway — cheap, and matches the sibling Lambda's pattern in
 // case an explicit OPTIONS route ever gets added.
 export const handler = async (event) => {
+  // Test runs invoke this function directly with AWS credentials. A visitor
+  // can't get here: API Gateway builds the event itself, and nothing in a web
+  // request can add a top-level field to it. Errors are left to surface.
+  if (event.evalVersion && !event.requestContext) {
+    const prompt = EVAL_PROMPTS[event.evalVersion];
+    if (!prompt) throw new Error(`Unknown version: ${event.evalVersion}`);
+    return converse(event.messages, prompt);
+  }
+
   const method = event.requestContext?.http?.method;
   if (method === "OPTIONS") {
     return { statusCode: 204, body: "" };
@@ -33,10 +47,16 @@ export const handler = async (event) => {
   // Claude-backed exchanges — FAQ-only conversations were invisible. This
   // reuses the same endpoint just to write the log line, skipping Claude
   // entirely (the reply was already shown client-side) and skipping the
-  // rate limiter (no Anthropic spend at stake, nothing to protect here).
+  // rate limiter (no Anthropic spend at stake). Anyone can call this, so the
+  // text is cut to a sane length before it's stored.
   if (body.logOnly) {
     if (typeof body.question === "string" && typeof body.answer === "string") {
-      console.log("conversation", JSON.stringify({ question: body.question, answer: body.answer, source: "faq" }));
+      logConversation({
+        ...visitDetails(event, body),
+        source: "faq",
+        question: body.question.slice(0, MAX_LOGGED_QUESTION),
+        answer: body.answer.slice(0, MAX_LOGGED_ANSWER),
+      });
     }
     return { statusCode: 204, body: "" };
   }
@@ -61,8 +81,21 @@ export const handler = async (event) => {
   }
 
   try {
-    const result = await converse(messages);
-    logConversation(messages, result);
+    const startedAt = Date.now();
+    const { result, stats } = await converse(messages);
+    const answer = textOf(result.assistantMessage);
+    logConversation({
+      ...visitDetails(event, body),
+      source: "claude",
+      // The browser calls back after scrolling or downloading. That's the
+      // second half of one question, so it mustn't be counted as another.
+      followUp: !textOf(messages.at(-1)),
+      ms: Date.now() - startedAt,
+      didntKnow: saysItDoesntKnow(answer),
+      ...stats,
+      question: lastQuestion(messages),
+      answer,
+    });
     return { statusCode: 200, headers: JSON_HEADERS, body: JSON.stringify(result) };
   } catch (err) {
     console.error(err);
@@ -76,8 +109,27 @@ export const handler = async (event) => {
   }
 };
 
-function textResponse(text) {
-  return { status: "done", assistantMessage: { role: "assistant", content: [{ type: "text", text }] } };
+const textOf = (message) =>
+  (Array.isArray(message?.content) ? message.content : [])
+    .filter((block) => block.type === "text")
+    .map((block) => block.text)
+    .join("\n");
+
+const lastQuestion = (messages) => textOf(messages.findLast((m) => m.role === "user" && textOf(m)));
+
+// The site comes from the Origin header, which page scripts can't set. The
+// visit ID is a random value the browser keeps for one tab (src/lib/visit.js).
+// It says nothing about who the visitor is, and their IP is never logged.
+function visitDetails(event, body) {
+  const origin = event.headers?.origin || "";
+  let site = "other";
+  if (/^https:\/\/(www\.)?pragyakumari\.com$|^https:\/\/d1aa6im9pyy9sf\.cloudfront\.net$/.test(origin)) site = "portfolio";
+  if (/^https:\/\/pj\.pragyakumari\.com$|^https:\/\/d26jobzf0f4w2e\.cloudfront\.net$/.test(origin)) site = "explainer";
+  return {
+    visit: VISIT_ID_PATTERN.test(body.visitId) ? body.visitId : null,
+    site,
+    owner: body.owner === true,
+  };
 }
 
 // Kept in CloudWatch Logs rather than sent to GA4 — this is real visitor
@@ -86,83 +138,10 @@ function textResponse(text) {
 // Insights: filter @message like /^conversation/. Full answer text, no
 // truncation — traffic volume here means the log cost is negligible, and a
 // cut-off mid-sentence answer defeats the point of being able to read it.
-function logConversation(messages, result) {
-  const lastUserText = [...messages]
-    .reverse()
-    .find((m) => m.role === "user" && m.content.some((b) => b.type === "text"))
-    ?.content.find((b) => b.type === "text")?.text;
-
-  if (!lastUserText) return; // e.g. a tool_result-only turn, not a real question
-
-  const answerText = (result.assistantMessage.content || [])
-    .filter((b) => b.type === "text")
-    .map((b) => b.text)
-    .join("\n");
-
-  console.log("conversation", JSON.stringify({ question: lastUserText, answer: answerText, source: "claude" }));
-}
-
-async function converse(messages) {
-  let history = messages;
-
-  for (let i = 0; i < MAX_TOOL_ITERATIONS; i++) {
-    const response = await callAnthropic(history);
-
-    if (response.stop_reason !== "tool_use") {
-      return { status: "done", assistantMessage: { role: "assistant", content: response.content } };
-    }
-
-    const toolUseBlocks = response.content.filter((block) => block.type === "tool_use");
-    const clientToolBlock = toolUseBlocks.find((block) => CLIENT_TOOL_NAMES.has(block.name));
-
-    if (clientToolBlock) {
-      return {
-        status: "needs_client_action",
-        assistantMessage: { role: "assistant", content: response.content },
-        action: { name: clientToolBlock.name, input: clientToolBlock.input, toolUseId: clientToolBlock.id },
-      };
-    }
-
-    // Every tool_use block in this turn is a server tool — resolve them
-    // locally and loop back to let Claude continue with the results.
-    const toolResults = toolUseBlocks.map((block) => ({
-      type: "tool_result",
-      tool_use_id: block.id,
-      content: String(runServerTool(block.name, block.input)),
-    }));
-
-    history = [...history, { role: "assistant", content: response.content }, { role: "user", content: toolResults }];
-  }
-
-  return textResponse("I couldn't pull that up right now — try asking differently, or use the contact form below.");
-}
-
-async function callAnthropic(messages) {
-  const res = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      "x-api-key": process.env.ANTHROPIC_API_KEY,
-      "anthropic-version": "2023-06-01",
-    },
-    body: JSON.stringify({
-      model: MODEL,
-      max_tokens: 1024,
-      system: [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
-      tools: TOOLS,
-      messages,
-    }),
-  });
-
-  if (!res.ok) {
-    throw new Error(`Anthropic API error ${res.status}: ${await res.text()}`);
-  }
-
-  const body = await res.json();
-  // Cheap cost visibility: cache_read_input_tokens > 0 confirms prompt
-  // caching is actually paying off, not silently no-op'ing.
-  console.log("usage", JSON.stringify(body.usage));
-  return body;
+// `npm run chat:stats` and the dashboard read these fields, so keep the
+// question and answer last: their queries match on the raw text of the line.
+function logConversation(entry) {
+  console.log("conversation", JSON.stringify(entry));
 }
 
 // Fixed-window limiter: one DynamoDB item per (ip, hour-bucket), TTL'd to

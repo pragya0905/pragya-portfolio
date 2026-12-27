@@ -11,7 +11,7 @@ export const PROFILE = {
     2000,
     "95% fraud-match rate across 20+ fulfillment centers.",
     2000,
-    "Founded Aurique Life — architecture to production, solo.",
+    "Founded Aurique Life — architecture to production.",
     2000,
     "Open to full-stack, cloud & AI engineering roles.",
     2000,
@@ -192,8 +192,8 @@ export const EXPERIENCE = [
     achievements: [
       {
         description:
-          "Founded a digital wellness brand — single-handedly engineered and launched a scalable e-commerce platform end-to-end, from architecture to product.",
-        metric: { value: "Solo", label: "architecture-to-product build, revenue-generating by Q1" },
+          "Founded a digital wellness brand and lead its engineering — built and launched a scalable e-commerce platform, from architecture to production.",
+        metric: { value: "2025", label: "founded, and earning revenue by the end of the year" },
       },
       {
         description:
@@ -271,7 +271,7 @@ export const PROJECTS = [
       "Built an end-to-end job-search pipeline that discovers leads across 6+ job boards and Gmail, tailors a resume and cover letter per posting with a locally-hosted LLM, and auto-updates application status by classifying incoming rejection/interview/assessment emails — no manual tracking required. Every AI-generated resume is scored for ATS compatibility and role fit before a human ever sees it, and the whole thing runs on-device with zero inference cost.",
     metrics: [
       { value: "6+", label: "job sources integrated" },
-      { value: "$0", label: "cloud cost — fully on-device" },
+      { value: "$0", label: "AI inference cost — the LLM runs on-device" },
       { value: "Auto", label: "rejection/interview detection" },
     ],
     tags: [
@@ -286,7 +286,7 @@ export const PROJECTS = [
       "AWS Lambda",
       "S3",
     ],
-    links: { github: null, demo: "https://d4echnhz4b9y4.cloudfront.net/" },
+    links: { github: null, demo: "https://jobpilot.pragyakumari.com/" },
   },
   {
     title: "LifeOS",
