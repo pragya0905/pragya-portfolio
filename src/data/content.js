@@ -299,7 +299,7 @@ export const PROJECTS = [
       { value: "AI-forced", label: "priority — deadline math, not guesses" },
     ],
     tags: ["React", "AWS SAM", "Lambda", "API Gateway", "DynamoDB", "Cognito", "S3", "CloudFront", "Claude API"],
-    links: { github: null, demo: "https://d27z12rdh95fmx.cloudfront.net/" },
+    links: { github: null, demo: "https://lifeos.pragyakumari.com/" },
   },
   {
     title: "Portfolio Assistant Chatbot (PJ)",
@@ -308,7 +308,7 @@ export const PROJECTS = [
       "Architected the live AI agent embedded on this site — a three-layer routing system with an instant client-side FAQ layer, Claude Haiku for reasoning, and a tool-execution layer split between server-side lookups and client-side browser actions — autonomously handling recruiter queries rather than just wrapping a chat API.",
     metrics: [{ value: "3", label: "routing layers: FAQ, LLM, tool execution" }],
     tags: ["React", "AWS Lambda", "API Gateway", "CloudFront", "Claude API"],
-    links: { github: null, demo: null },
+    links: { github: null, demo: "https://pj.pragyakumari.com/" },
   },
   {
     title: "Ransomware Detection System",

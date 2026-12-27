@@ -39,7 +39,7 @@ Verified against `package.json` and the codebase.
 **Infrastructure (AWS)**
 - **S3** — static file hosting (bucket: `pragya-kumari-portfolio-91f561f4`)
 - **CloudFront** — CDN in front of the S3 bucket (distribution: `E1WR599BU3HA0G`), serving the custom domain via an ACM certificate (`us-east-1`, DNS-validated) covering `pragyakumari.com` + `www.pragyakumari.com`; DNS/registrar is GoDaddy, with the bare apex domain forwarding (301) to `www`, since GoDaddy's DNS doesn't support an ALIAS/ANAME record at the zone apex
-- **API Gateway + Lambda** — two endpoints on one HTTP API (`sqhjzyzhw2`): `portfolio-contact-metric` (publishes a custom CloudWatch metric on contact-form submission) and `portfolio-chatbot` (proxies chat requests to the Anthropic API and runs the tool-use loop). CORS `AllowOrigins` is an explicit allowlist (both domain variants + the CloudFront URL + localhost), not a wildcard.
+- **API Gateway + Lambda** — two endpoints on one HTTP API (`sqhjzyzhw2`): `portfolio-contact-metric` (publishes a custom CloudWatch metric on contact-form submission) and `portfolio-chatbot` (proxies chat requests to the Anthropic API and runs the tool-use loop). CORS `AllowOrigins` is an explicit allowlist (both domain variants + the CloudFront URL + the chatbot explainer site + localhost), not a wildcard.
 - **DynamoDB** — `portfolio-chatbot-ratelimit`, a per-IP fixed-window rate limiter for the chatbot endpoint (on-demand billing, TTL-expired items)
 - **CloudWatch** — dashboard (`Portfolio-Infra-Health`) combining CloudFront's built-in metrics, the custom contact-form metric, and a second section covering the chatbot backend (Lambda invocations/errors/duration, API Gateway request count/4xx/5xx/latency)
 
@@ -262,6 +262,7 @@ No environment variables are required to run locally — the Web3Forms key and a
 
 ```bash
 npm run deploy              # frontend: build + sync to S3 + invalidate CloudFront
+npm run deploy:demo         # chatbot explainer site: assemble + sync to its own S3 bucket + invalidate
 npm run deploy:chatbot      # zip + update the portfolio-chatbot Lambda
 npm run deploy:contact-metric   # zip + update the portfolio-contact-metric Lambda
 ```
@@ -272,5 +273,11 @@ npm run deploy:contact-metric   # zip + update the portfolio-contact-metric Lamb
 3. `aws cloudfront create-invalidation --distribution-id E1WR599BU3HA0G --paths '/*'` — invalidate the CDN cache so changes go live immediately instead of waiting for cached objects to expire
 
 The two `deploy:*` scripts zip their respective `lambda/<name>/` folder and run `aws lambda update-function-code` — there's no build step, since both functions are plain `.mjs` with no bundled dependencies (Node 20.x's managed runtime already includes the AWS SDK v3 clients they use).
+
+### Chatbot explainer site
+
+`demo-site/` is a separate static site that shows how the chatbot routes a question: https://pj.pragyakumari.com (bucket `pj-chatbot-demo-site-593110023904`, distribution `E2PBLULB6ULSV4`). It has no build step. `scripts/deploy-demo.sh` copies it to `dist-demo/` along with the portfolio's real `src/data/chatbotFaq.js`, so run `npm run deploy:demo` after changing the FAQ rules too. Use `bash scripts/deploy-demo.sh --build-only` to assemble it without uploading.
+
+The sample questions replay answers saved in `demo-site/recordings.json`. The text box calls the live `/chat` endpoint, so the site's address must stay in the API's CORS allowlist.
 
 Requires the AWS CLI configured locally with credentials that have S3 write, CloudFront invalidation, and Lambda update permissions.

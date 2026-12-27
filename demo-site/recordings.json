@@ -1,0 +1,160 @@
+{
+  "recordedOn": "27 December 2026",
+  "calls": [
+    {
+      "question": "Can you show me her projects?",
+      "usd": 0.0024,
+      "trips": [
+        {
+          "ms": 1152,
+          "sent": {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "Can you show me her projects?"
+              }
+            ]
+          },
+          "status": "needs_client_action",
+          "reply": {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "tool_use",
+                "id": "toolu_01MQYNMKSXmMkLAiqkj6jgNx",
+                "name": "scroll_to_section",
+                "input": {
+                  "section": "projects"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "ms": 2178,
+          "sent": {
+            "role": "user",
+            "content": [
+              {
+                "type": "tool_result",
+                "tool_use_id": "toolu_01MQYNMKSXmMkLAiqkj6jgNx",
+                "content": "done"
+              }
+            ]
+          },
+          "status": "done",
+          "reply": {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "text",
+                "text": "Done! You should now see her projects section. It includes everything from **Aurique Life** (her live e-commerce platform that she built and runs solo) to **LifeOS** (a personal life-tracking PWA with real AWS backend), **JobPilot** (a local LLM-powered job search tool), the **Ransomware Detection System**, and this portfolio site itself.\n\nBy the way, what's your name?"
+              }
+            ]
+          }
+        }
+      ],
+      "caseStudy": false,
+      "action": {
+        "name": "scroll_to_section",
+        "input": {
+          "section": "projects"
+        }
+      }
+    },
+    {
+      "question": "Can you send me her resume?"
+    },
+    {
+      "question": "Why did she leave Amazon?",
+      "usd": 0.0077,
+      "trips": [
+        {
+          "ms": 5521,
+          "sent": {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "Why did she leave Amazon?"
+              }
+            ]
+          },
+          "status": "done",
+          "reply": {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "text",
+                "text": "She left Amazon in June 2025 to found Aurique Life — not because of any issue at Amazon, but because she wanted to build and own something end-to-end: product decisions, architecture, and the business itself. At Amazon she was doing high-impact systems work (fraud prevention, observability, infrastructure), but it's a slice of a much larger machine. With Aurique Life, she built the whole thing solo — from e-commerce platform architecture to go-to-market — and took it to revenue-generating status by Q1. It's entrepreneurship rather than regret.\n\nBy the way, what's your name?"
+              }
+            ]
+          }
+        }
+      ],
+      "caseStudy": true
+    },
+    {
+      "question": "Has she used DynamoDB?",
+      "usd": 0.0014,
+      "trips": [
+        {
+          "ms": 2623,
+          "sent": {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "Has she used DynamoDB?"
+              }
+            ]
+          },
+          "status": "done",
+          "reply": {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "text",
+                "text": "Yes, extensively. At Amazon, she used DynamoDB as part of the observability pipeline she built — a Python worker on AWS ECS Fargate filtered error logs into DynamoDB as a single source of truth for faster root-cause triage. At Aurique Life (her current startup), she architected the backend to use DynamoDB for order state management and real-time metric tracking. She's also using it in LifeOS, her personal life-tracking PWA, where it backs the core schema for tasks, journals, and habits.\n\nBy the way, what's your name?"
+              }
+            ]
+          }
+        }
+      ],
+      "caseStudy": false
+    },
+    {
+      "question": "What's her tech stack?"
+    },
+    {
+      "question": "Can you write my cover letter for me?",
+      "usd": 0.0016,
+      "trips": [
+        {
+          "ms": 2926,
+          "sent": {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "Can you write my cover letter for me?"
+              }
+            ]
+          },
+          "status": "done",
+          "reply": {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "text",
+                "text": "I appreciate the ask, but that's outside what I can do here—I'm specifically built to help you learn about Pragya's background, navigate her portfolio, and get her resume.\n\nThat said, if you're a recruiter or hiring manager evaluating Pragya for a role, I'm happy to walk you through her experience, talk through fit for specific positions, or help you get in touch. And if you're a job seeker looking for cover letter *strategy*, Pragya actually built **JobPilot**, a tool that generates AI-tailored cover letters from job postings—it uses deterministic guardrails to prevent hallucination and validates every claim against the actual job description. You can see more about it in the Projects section if you're curious.\n\nWho am I chatting with, by the way?"
+              }
+            ]
+          }
+        }
+      ],
+      "caseStudy": false
+    }
+  ]
+}

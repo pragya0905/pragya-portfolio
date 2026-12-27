@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How PJ answers a question, by Pragya Kumari</title>
+<meta name="description" content="PJ is the chatbot on Pragya Kumari's portfolio. Pick a question and see whether a word rule, an AI model or your browser handles it.">
+<meta property="og:title" content="How PJ answers a question">
+<meta property="og:description" content="Pick a question and see whether a word rule, an AI model or your browser handles it.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pj.pragyakumari.com/">
+<meta property="og:image" content="https://pj.pragyakumari.com/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A telephone switchboard with a cable running from a question to Claude">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#23483F">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/sofia-sans-extra-condensed-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="board.js"></script>
+</head>
+<body>
+
+<nav class="top" aria-label="Pragya's links">
+  <span>Pragya Kumari</span>
+  <ul>
+    <li><a href="https://www.pragyakumari.com/resume/Pragya_Kumari_Resume.pdf">Resume (PDF)</a></li>
+    <li><a href="https://www.pragyakumari.com/">Portfolio</a></li>
+    <li><a href="https://www.linkedin.com/in/pragya58/">LinkedIn</a></li>
+    <li><a href="https://github.com/pragya0905">GitHub</a></li>
+  </ul>
+</nav>
+
+<header class="intro">
+  <h1>Ask PJ a question and watch where the call goes</h1>
+  <p>PJ is the chatbot on <a href="https://www.pragyakumari.com/">my portfolio</a>. It answers recruiters' questions about my work. Some of those questions go to an AI model and some never need one. Pick one, or type your own.</p>
+</header>
+
+<main>
+  <section class="exchange" aria-label="Try the chatbot">
+    <div class="board" id="board">
+      <div class="callers">
+        <ul id="questions"></ul>
+        <form id="live">
+          <label for="ask">Or ask the live chatbot</label>
+          <div class="ask-row">
+            <input id="ask" type="text" maxlength="300" autocomplete="off" aria-describedby="ask-note" required>
+            <button type="submit">Ask PJ</button>
+            <span class="jack" data-jack="live" aria-hidden="true"></span>
+          </div>
+          <p id="ask-note">Live questions are saved in my server logs, so leave out anything private.</p>
+        </form>
+      </div>
+
+      <ul class="lines" aria-label="Lines on the board">
+        <li class="line" data-line="rules">
+          <span class="jack" data-jack="rules-in" aria-hidden="true"></span><span class="jack" data-jack="rules-out" aria-hidden="true"></span>
+          <div class="strip"><strong>Word rules</strong><span>Fixed answers, no AI</span></div>
+          <span class="lamp" aria-hidden="true"></span>
+        </li>
+        <li class="line" data-line="claude">
+          <span class="jack" data-jack="claude-in" aria-hidden="true"></span><span class="jack" data-jack="claude-out" aria-hidden="true"></span>
+          <div class="strip"><strong>Claude</strong><span>AI model, by way of my server</span></div>
+          <span class="lamp" aria-hidden="true"></span>
+        </li>
+        <li class="line" data-line="study">
+          <span class="jack" data-jack="study-in" aria-hidden="true"></span>
+          <div class="strip"><strong>Case studies</strong><span>Longer notes Claude can ask for</span></div>
+          <span class="lamp" aria-hidden="true"></span>
+        </li>
+        <li class="line" data-line="browser">
+          <span class="jack" data-jack="browser-in" aria-hidden="true"></span>
+          <div class="strip"><strong>Your browser</strong><span>Scrolls the page, downloads files</span></div>
+          <span class="lamp" aria-hidden="true"></span>
+        </li>
+      </ul>
+
+      <svg class="cords" id="cords" aria-hidden="true"></svg>
+    </div>
+
+    <article class="ticket" id="ticket" aria-live="polite" aria-label="Call ticket">
+      <noscript><p>The switchboard needs JavaScript. The explanation below doesn't.</p></noscript>
+    </article>
+  </section>
+
+  <section class="note">
+    <h2>What each line does</h2>
+    <div class="prose">
+      <h3 class="cord-red">Word rules</h3>
+      <p>Your browser checks the question first, before anything is sent for an answer. If it contains "resume", "CV" or "tech stack", PJ gives a fixed reply on the spot.</p>
+      <p>It's a blunt tool. Ask the live chatbot "Did she resume her studies?" and it will offer you my resume.</p>
+      <h3 class="cord-mustard">Claude</h3>
+      <p>Everything else goes to a small program on AWS Lambda. It sends your question to Claude Haiku 4.5, along with a file I wrote about my jobs, projects and skills. If you ask why I did something, Claude can request one of five longer case studies before it answers.</p>
+      <h3 class="cord-blue">Your browser</h3>
+      <p>Claude can't scroll your screen or download a file. When it wants to, my server passes the request back to your browser. The browser does the job and reports back, and then Claude finishes its reply (client-side tool use). That's why "Can you show me her projects?" takes two trips.</p>
+    </div>
+  </section>
+
+  <section class="note">
+    <h2>Why the AI doesn't answer everything</h2>
+    <div class="prose">
+      <p>A word rule answers in under a millisecond and costs nothing. In the calls I recorded, Claude took between 2.6 and 5.5 seconds and cost between $0.0014 and $0.0077. Here are those calls, with each cord cut to its cost.</p>
+      <ul class="costs" id="costs"></ul>
+      <p>The Amazon question was the most expensive, partly because I asked it first. Claude had to read my whole file at full price. For the next five minutes, each call could reuse that reading at a tenth of the cost (prompt caching).</p>
+      <p>I chose a small, cheap model because the answers are already in the file. Its job is to find the right part and say it clearly.</p>
+    </div>
+  </section>
+
+  <section class="note">
+    <h2>Keeping strangers from running up my bill</h2>
+    <div class="prose">
+      <p>Anyone can use PJ without logging in, and I pay for every AI answer. Three things keep that under control.</p>
+      <ul>
+        <li>Each visitor gets 20 AI calls an hour. A counter in DynamoDB keeps track, then deletes itself (a TTL).</li>
+        <li>Browsers only show PJ's replies on websites I've approved (a CORS allowlist). That stops another site from borrowing it.</li>
+        <li>My Anthropic account has a spending cap. If the other two fail, this one still holds.</li>
+      </ul>
+      <p>AWS sells a firewall that can limit visitors too, but it costs about $5 a month even when nobody visits. The counter costs a fraction of a cent.</p>
+    </div>
+  </section>
+
+  <section class="note">
+    <h2>The day it broke and my dashboard looked fine</h2>
+    <div class="prose">
+      <p>When I moved my portfolio to its own domain, I forgot to add the new address to the approved list. Browsers started throwing away every AI answer.</p>
+      <p>The word rules still worked, so PJ looked healthy if you asked for my resume. The dashboard looked healthy too, because my server was answering every request with "200 OK". It had no way of knowing the browser was discarding the replies.</p>
+      <dl class="two-views">
+        <div><dt>What my dashboard showed</dt><dd>200 OK for every question. No errors.</dd></div>
+        <div><dt>What visitors read</dt><dd>Something went wrong — please try again, or use the contact form below.</dd></div>
+      </dl>
+      <p>I only found it when I tested from the real address. The fix was one new entry on the list. This page needed an entry too, before the live box above would work.</p>
+    </div>
+  </section>
+
+  <section class="note">
+    <h2>What PJ can't do</h2>
+    <div class="prose">
+      <p>It won't remember you. The conversation lives in your browser tab and is sent along with each question. Close or reload the tab and PJ starts fresh. I do keep a log of questions and answers, so I can see what people ask.</p>
+      <p>It doesn't search through documents. Everything it knows fits in one file, which I update by hand. That file has already fallen behind my portfolio once, and when that happens PJ is out of date too. The clean fix would be to generate it from my portfolio's data each time I publish, so the two can't drift apart.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <h2>I'm Pragya Kumari, and I'm open to <span class="together">full-stack</span>, cloud and AI engineering roles</h2>
+  <div>
+    <p>I built PJ on my own, with React, Node.js, AWS Lambda, API Gateway, DynamoDB and the Claude API. Before starting my own company, Aurique Life, I was a software engineer at Amazon.</p>
+    <ul>
+      <li><a href="https://www.pragyakumari.com/resume/Pragya_Kumari_Resume.pdf">Resume (PDF)</a></li>
+      <li><a href="https://www.pragyakumari.com/">Portfolio</a></li>
+      <li><a href="https://www.linkedin.com/in/pragya58/">LinkedIn</a></li>
+      <li><a href="https://github.com/pragya0905">GitHub</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>
