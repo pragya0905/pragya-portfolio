@@ -169,7 +169,7 @@ function actionNote(action) {
   if (action.name === "download_resume") {
     link.href = RESUME_URL;
     link.textContent = "Open the resume";
-    words.append("On my portfolio, the file downloads by itself. ", link, " (PDF).");
+    words.append(`On my portfolio, ${action.asLink ? "this link appears under the reply" : "the file downloads by itself"}. `, link, " (PDF).");
   } else {
     link.href = PORTFOLIO_URL;
     link.textContent = "Try it there";
@@ -189,18 +189,24 @@ function describe(action) {
   return action.name === "download_resume" ? "download my resume" : `scroll to the ${action.input?.section} section`;
 }
 
-function ruleSteps(action) {
+function ruleSteps(showsResume) {
   const steps = [["Your browser checked the question against the word rules. One matched.", { cord: 1, colour: "red" }], ["It showed the fixed reply. Claude was never asked."]];
-  if (action) steps.push([`On my portfolio, the same rule also tells the browser to ${describe(action)}.`, { cord: 2, colour: "blue" }]);
+  if (showsResume) steps.push(["On my portfolio, the same rule also shows a link to my resume.", { cord: 2, colour: "blue" }]);
   return steps;
 }
 
-function claudeSteps(trips, caseStudy, live) {
+function claudeSteps(trips, lookup, live) {
   const steps = [["Your browser checked the question against the word rules. None matched."]];
   trips.forEach((trip, i) => {
     if (i === 0) steps.push(["It sent the question to my server, which passed it to Claude.", { cord: 1, colour: "mustard" }]);
     else steps.push(["The browser reported back, and my server passed that on."]);
-    if (caseStudy && i === 0) steps.push(["Claude asked for a case study, and my server handed it over.", { cord: 2, colour: "mustard" }]);
+    if (lookup && i === 0) {
+      const found =
+        lookup.kind === "search"
+          ? `Claude searched my project documents. My server sent back the ${lookup.passages} closest passages.`
+          : "Claude asked for a case study, and my server handed it over.";
+      steps.push([found, { cord: 2, colour: "mustard" }]);
+    }
     const tool = trip.reply.content.find((block) => block.type === "tool_use");
     if (tool) {
       steps.push([`Claude asked the browser to ${describe(tool)}.`, { cord: 2, colour: "blue", ms: trip.ms }]);
@@ -263,15 +269,27 @@ function messageLog(trips) {
   return details;
 }
 
+// How long the call took and what it cost go straight under the question,
+// where they're seen first. A value too long for that stays in the list.
+const HEADLINE = { Time: "Took", Charge: "Cost" };
+const headlined = ([label, value]) => label in HEADLINE && value.length < 30;
+
 function showTicket({ question, facts, answer, action, status, steps, trips }) {
   const details = el("dl");
-  for (const [label, value] of facts) {
+  for (const [label, value] of facts.filter((fact) => !headlined(fact))) {
     const row = el("div");
     row.append(el("dt", label), el("dd", value));
     details.append(row);
   }
   const reply = el("div", "", "reply");
   reply.append(el("h2", question));
+  const tally = el("p", "", "tally");
+  for (const [label, value] of facts.filter(headlined)) {
+    const part = el("span", `${HEADLINE[label]} `);
+    part.append(el("b", value[0].toLowerCase() + value.slice(1)));
+    tally.append(part);
+  }
+  if (tally.children.length) reply.append(tally);
   if (status) reply.append(el("p", status));
   if (answer) reply.append(...replyParagraphs(answer));
   if (action) reply.append(actionNote(action));
@@ -297,13 +315,13 @@ function startCall(pressed) {
 async function answerByRule(question, from, faq, ms, id, animate) {
   await plug(from, "rules-in", "red", id, animate);
   if (id !== callId) return;
-  if (faq.action) await plug("rules-out", "browser-in", "blue", id, animate);
+  if (faq.resume) await plug("rules-out", "browser-in", "blue", id, animate);
   if (id !== callId) return;
   showTicket({
     question,
     answer: faq.text,
-    action: faq.action,
-    steps: ruleSteps(faq.action),
+    action: faq.resume ? { name: "download_resume", asLink: true } : null,
+    steps: ruleSteps(faq.resume),
     facts: [
       ["Answered by", "A word rule in your browser"],
       ["Time", ms < 1 ? "Under a millisecond" : `${Math.round(ms)} milliseconds`],
@@ -328,18 +346,18 @@ async function playRecording(call, index, recordedOn, button, animate = true) {
 
   await plug(from, "claude-in", "mustard", id, animate);
   if (id !== callId) return;
-  if (call.caseStudy) await plug("claude-out", "study-in", "mustard", id, animate);
+  if (call.lookup) await plug("claude-out", "study-in", "mustard", id, animate);
   if (call.action && id === callId) await plug("claude-out", "browser-in", "blue", id, animate);
   if (id !== callId) return;
 
   let route = "Claude. No word rule matched";
-  if (call.caseStudy) route = "Claude, after reading a case study";
+  if (call.lookup) route = call.lookup.kind === "search" ? "Claude, after searching my documents" : "Claude, after reading a case study";
   if (call.action) route = "Claude, with help from your browser";
   showTicket({
     question: call.question,
     answer: answerFrom(call.trips),
     action: call.action,
-    steps: claudeSteps(call.trips, call.caseStudy, false),
+    steps: claudeSteps(call.trips, call.lookup, false),
     trips: call.trips,
     facts: [
       ["Answered by", route],
@@ -447,13 +465,13 @@ async function askLive(question) {
     question,
     answer: answerFrom(trips),
     action,
-    steps: claudeSteps(trips, false, true),
+    steps: claudeSteps(trips, null, true),
     trips,
     facts: [
       ["Answered by", action ? "Claude, with help from your browser" : "Claude. No word rule matched"],
       ["Time", seconds(totalMs(trips)) + (trips.length > 1 ? `, over ${trips.length} trips` : "")],
       ["Charge", "Usually under one cent. My server doesn't tell this page"],
-      ["Case study", "Can't tell. Claude looks those up on my server"],
+      ["My notes", "Can't tell if Claude used them. That happens on my server"],
       ["Kind of call", "Live"],
     ],
   });
@@ -476,6 +494,8 @@ form.addEventListener("submit", async (event) => {
 
 const { recordedOn, calls } = await fetch("recordings.json").then((r) => r.json());
 
+// scripts/prerender-demo.mjs has already written this list into the page. Build it again with its handlers.
+questionList.replaceChildren();
 calls.forEach((call, index) => {
   const item = el("li");
   const button = el("button", "", "pick");
@@ -493,9 +513,10 @@ calls.forEach((call, index) => {
 // Cost of each recorded call, drawn as a cord cut to length.
 const costs = calls.filter((call) => call.usd).sort((a, b) => b.usd - a.usd);
 const costList = document.getElementById("costs");
-for (const { question, usd, trips, caseStudy } of [...costs, { question: "Anything a word rule answers", usd: 0 }]) {
+for (const { question, usd, trips, lookup, cold } of [...costs, { question: "Anything a word rule answers", usd: 0 }]) {
   let why = "runs in the browser";
-  if (usd) why = caseStudy ? "cold cache, plus a case study" : "cached";
+  if (usd) why = cold ? "not cached" : "cached";
+  if (lookup) why += lookup.kind === "search" ? ", plus a search" : ", plus a case study";
   if (trips?.length > 1) why += `, ${trips.length} trips`;
   const row = el("li");
   const line = el("div", "", usd ? "length" : "length none");
@@ -504,6 +525,13 @@ for (const { question, usd, trips, caseStudy } of [...costs, { question: "Anythi
   amount.append(line, el("b", usd ? `$${usd.toFixed(4)}` : "Nothing"), el("span", why));
   row.append(el("span", question), amount);
   costList.append(row);
+}
+
+// The two questions named in the introduction play the same recording as their button on the board.
+for (const shortcut of document.querySelectorAll("[data-try]")) {
+  const pick = [...questionList.querySelectorAll("button")].find((button) => button.textContent === shortcut.dataset.try);
+  if (pick) shortcut.addEventListener("click", () => pick.click());
+  else shortcut.closest(".try").hidden = true;
 }
 
 // Open with one call already connected, so the board explains itself. Nothing moves until someone asks.

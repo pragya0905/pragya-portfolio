@@ -11,6 +11,27 @@
   font-display: swap;
 }
 
+/* Stand-ins shown until the real fonts arrive, scaled to take the same width,
+   so the text doesn't re-wrap and push the page down when they swap. */
+@font-face {
+  font-family: "Sofia Sans Stand-in";
+  src: local("Arial"), local("ArialMT"), local("Roboto"), local("Liberation Sans"), local("Arimo");
+  font-weight: 1 549;
+  size-adjust: 95.3%;
+}
+@font-face {
+  font-family: "Sofia Sans Stand-in";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Roboto-Bold"), local("Liberation Sans Bold"), local("Arimo Bold");
+  font-weight: 550 1000;
+  size-adjust: 90%;
+}
+@font-face {
+  font-family: "Sofia Condensed Stand-in";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Roboto-Bold"), local("Liberation Sans Bold"), local("Arimo Bold");
+  font-weight: 1 1000;
+  size-adjust: 63%;
+}
+
 :root {
   --exchange: #23483f;
   --exchange-deep: #193730;
@@ -24,7 +45,7 @@
   --red: #b8322a;
   --mustard: #d9a21b;
   --blue: #2f5e9e;
-  --narrow: "Sofia Sans Extra Condensed", "Arial Narrow", sans-serif;
+  --narrow: "Sofia Sans Extra Condensed", "Sofia Condensed Stand-in", "Arial Narrow", sans-serif;
   --gutter: clamp(1.1rem, 4vw, 3.5rem);
 }
 
@@ -34,7 +55,7 @@ body {
   margin: 0;
   background: var(--enamel);
   color: var(--ink);
-  font: 400 1.125rem/1.55 "Sofia Sans", "Segoe UI", sans-serif;
+  font: 400 1.125rem/1.55 "Sofia Sans", "Sofia Sans Stand-in", "Segoe UI", sans-serif;
 }
 
 h1, h2, h3, p, ul { margin: 0; }
@@ -48,9 +69,11 @@ a:hover { text-decoration-thickness: 0.14em; }
   padding-inline: var(--gutter);
 }
 
-.top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2rem 2rem; padding-top: 1.1rem; }
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 2rem; padding-top: 0.6rem; }
 .top span { font-weight: 700; }
-.top ul { display: flex; flex-wrap: wrap; gap: 0.2rem 1.4rem; padding: 0; list-style: none; }
+.top { align-items: center; }
+.top ul { display: flex; flex-wrap: wrap; gap: 0 1.4rem; padding: 0; list-style: none; }
+.top a, footer li a { display: inline-block; padding-block: 0.55rem; }
 
 /* Introduction */
 .intro {
@@ -66,6 +89,10 @@ h1 {
   text-wrap: balance;
 }
 .intro p { max-width: 46ch; }
+.intro > div p + p { margin-top: 0.6rem; }
+/* The two suggested questions read as links in the sentence, with a tap area taller than the line. */
+.try button { display: inline; padding: 0.7rem 0; margin: -0.7rem 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 650; text-align: left; text-decoration: underline; text-underline-offset: 0.18em; text-decoration-thickness: 0.07em; cursor: pointer; }
+.try button:hover { text-decoration-thickness: 0.14em; }
 
 /* The board */
 .board {
@@ -160,6 +187,8 @@ form button:disabled { opacity: 0.6; cursor: wait; }
 .ticket dt { font-size: 0.98rem; line-height: 1.3; color: #5a4e25; }
 .ticket dd { margin: 0; line-height: 1.35; font-weight: 600; }
 .ticket h2 { font: 750 2.1rem/1 var(--narrow); margin-bottom: 0.7rem; }
+.tally { display: flex; flex-wrap: wrap; gap: 0.1rem 1.5rem; margin: -0.2rem 0 0.9rem; font: 600 1.5rem/1.15 var(--narrow); color: #5a4e25; }
+.tally b { font-weight: 800; color: var(--ink); }
 .reply { max-width: 68ch; }
 .reply p + p { margin-top: 0.7rem; }
 .reply code { font: inherit; font-weight: 600; }
@@ -170,7 +199,7 @@ form button:disabled { opacity: 0.6; cursor: wait; }
 .steps ol { margin: 0; padding: 0; list-style: none; }
 .steps li { display: grid; grid-template-columns: 26px 1fr; gap: 0.65rem; line-height: 1.4; }
 .steps li + li { margin-top: 0.55rem; }
-.steps b { white-space: nowrap; }
+.steps b { display: inline-block; }
 .mark { justify-self: center; width: 8px; height: 8px; margin-top: 0.55em; border-radius: 50%; background: var(--ink-soft); }
 .mark.numbered {
   display: grid;
@@ -187,8 +216,8 @@ form button:disabled { opacity: 0.6; cursor: wait; }
 }
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-.messages { grid-column: 1 / -1; padding-top: 1rem; border-top: 1px solid var(--paper-edge); }
-.messages summary { width: fit-content; font-weight: 650; cursor: pointer; text-decoration: underline; text-underline-offset: 0.18em; text-decoration-thickness: 0.07em; }
+.messages { grid-column: 1 / -1; padding-top: 0.4rem; border-top: 1px solid var(--paper-edge); }
+.messages summary { width: fit-content; padding-block: 0.6rem; font-weight: 650; cursor: pointer; text-decoration: underline; text-underline-offset: 0.18em; text-decoration-thickness: 0.07em; }
 .messages summary:hover { text-decoration-thickness: 0.14em; }
 .messages p { margin-top: 0.6rem; }
 .trip { margin-top: 1.6rem; }
@@ -222,6 +251,11 @@ form button:disabled { opacity: 0.6; cursor: wait; }
   text-wrap: balance;
 }
 .prose { max-width: 62ch; }
+.contents { margin-top: 3.5rem; }
+.contents .prose ul { margin: 0; padding: 0; list-style: none; columns: 2 16rem; column-gap: 2.5rem; }
+.contents .prose li + li { margin-top: 0; }
+.contents a { display: inline-block; padding-block: 0.55rem; font-weight: 650; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 .prose p + p, .prose ul + p { margin-top: 0.9rem; }
 .prose ul { margin-top: 0.9rem; padding-left: 1.2rem; }
 .prose li + li { margin-top: 0.5rem; }
@@ -261,7 +295,7 @@ footer {
 footer h2 { max-width: 17ch; font: 780 clamp(2.1rem, 3.3vw, 2.9rem)/0.96 var(--narrow); text-wrap: balance; }
 footer .together { white-space: nowrap; }
 footer p { max-width: 62ch; }
-footer ul { display: flex; flex-wrap: wrap; gap: 0.5rem 1.6rem; margin-top: 1rem; padding: 0; list-style: none; font-weight: 650; }
+footer ul { display: flex; flex-wrap: wrap; gap: 0 1.6rem; margin-top: 0.6rem; padding: 0; list-style: none; font-weight: 650; }
 
 @media (max-width: 70rem) {
   .ticket { grid-template-columns: minmax(0, 1fr) minmax(0, 19rem); }
@@ -292,6 +326,23 @@ footer ul { display: flex; flex-wrap: wrap; gap: 0.5rem 1.6rem; margin-top: 1rem
   .line .lamp { order: 3; }
   .ticket { padding: 1.25rem 1.1rem 1.5rem; }
 }
+
+@media (max-width: 52rem) { .intro p { max-width: 62ch; } }
+@media (max-width: 30rem) {
+  .two-views { grid-template-columns: minmax(0, 1fr); }
+  /* The box gets the full width; the button and its socket sit under it. */
+  .ask-row { flex-wrap: wrap; justify-content: space-between; }
+  input { flex: 1 0 100%; }
+}
+@media (max-width: 21rem) {
+  .board { padding-right: 3rem; }
+  .line .lamp { display: none; }
+  .line .strip { padding-inline: 0.6rem; }
+  .strip strong { font-size: 1.5rem; }
+}
+/* Everything here is sized in rem, so big monitors just get a bigger page. */
+@media screen and (min-width: 118rem) { html { font-size: 120%; } }
+@media screen and (min-width: 150rem) { html { font-size: 145%; } }
 
 /* Print. board.js adds .printing just before the dialog opens and redraws the cords to fit. */
 @media print {

@@ -13,6 +13,7 @@ cp -R demo-site dist-demo
 # Ship the portfolio's real word rules rather than a second copy of them.
 cp src/data/chatbotFaq.js dist-demo/chatbotFaq.js
 cp src/lib/visit.js dist-demo/visit.js
+node scripts/prerender-demo.mjs dist-demo
 
 if [[ "${1:-}" == "--build-only" ]]; then exit 0; fi
 

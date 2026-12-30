@@ -1,12 +1,49 @@
 {
-  "recordedOn": "27 December 2026",
+  "recordedOn": "31 December 2026",
   "calls": [
     {
-      "question": "Can you show me her projects?",
-      "usd": 0.0024,
+      "question": "How does LifeOS keep one user's data away from another's?",
       "trips": [
         {
-          "ms": 1152,
+          "ms": 3289,
+          "sent": {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "How does LifeOS keep one user's data away from another's?"
+              }
+            ]
+          },
+          "status": "done",
+          "reply": {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "thinking",
+                "thinking": "",
+                "signature": "CAQSgAcKEAgkGAI4AUIIdGhpbmtpbmcSDP0N6UZeUWFvjRetnxoMc12TBN+uT0+9rqlwIjCD9HoWpBhsWdyKYxR2PK3x7YvXgoPUHkzyGnKL2oFvGa0adVVwoNXFEnA+eQBuJiIqnQa9fAcyr+RKfSz2SkGauMqIWoluyJLcRU1gri0ZBO4UmzXGuuTW0uWQHODx+kmG5el0vL0L76SHCsRGkQ5N2psC8ZLxn2StmB0ReH9fnK7Lk6h2/TH9Z039VBzjV94RYBC8QSpxeHwq1bZ+53h2f3aqCyKtJOonrzW8wM3nZxpmnimVi8ULHmPEzEoFDGr+ukB6gXoZayyiL9btqVP1fxmk7ANYk+wj+WQAbR6oaxVHNj+GZyKHUWDR3l4t+j9vBSfloeJGEGgWFnzmh3YP37sNpIy8Blgjf2hdgp0qZiZ/xDwvc5YX6WVyf9Rse8Re+5vbBnXEGhRC5Z7Pda1aqXxsu6l9kQZ9py59+Ye03vbf//AyV9J6UtrTNMI4N33Vp/MZV7z0ZcEgfzssGK/jRQw1JcpAktA6okLJc6LG7nhZAeMorC2wHyZ3JJVvJyPgqElanSWKzTRAhM1qb+PSH8GmwPxqm3jNvVGCy6qjJP+wRHZdy7QVYbJEEBbNiXUqwEJSsI87fluHyuTqizbysmjD5CMTsoZ08+TtMim2nWR9F354agKMypBo9Pox3vAC/jUnhcFgg2wykPrHcxp1EWD9GXTifT749eJKlRLW7BAdvd2qJCO0SoAabolPXKnfzDzyvsBB5J7d33c4FnDPu6GtI/DlY+NoE14Iv44YMKbKXDlQj4e3xgw79LaDEkOvwJpWmRCh07SWo5bDe9A+Xkjf7H2TQtpc44954m8grFN/nixyjVGsvPM6+ltnWCNt6heHnKvhPzp6EZS2AQVB7uBd60w+HCfnG6c/okZAF60vgQm6g0ypLe4cnt7B9DU7NUaxS0AD0wJsFfY44kpx6zM3oVZY/rUeFvJj/K/WMncgn5al09GNdCw5BdStqxbfItDLL9VXKEXxRtOvP4upKJQkFMBtHkFlXIoIDPmnh6kxo2fnms4fyX7gbghEsJIUTslVsaPW2Qm1JByd17751wyiE1bmQ+QPPQ3KWWOopnwjNF83svmcK7+bYOimujzguT9s6SL7f96ZX/tZVcQYWCq/lDclc16LWyP6MiqQqBgB"
+              },
+              {
+                "type": "text",
+                "text": "LifeOS takes each user's ID from the verified login token, not from anything the request says. Every request passes through a Cognito JWT check at API Gateway, and each handler reads the user ID from the token's `sub` claim. Every DynamoDB table uses that `userId` as its partition key, so a query for another user's data has no key to work with. One exception: the assistant's streaming endpoint doesn't use API Gateway's authorizer, so it verifies the token itself and rejects bad tokens with a 401.\n\nBy the way, what's your name?"
+              }
+            ]
+          }
+        }
+      ],
+      "usd": 0.0005,
+      "lookup": {
+        "kind": "search",
+        "passages": 5
+      },
+      "cold": false
+    },
+    {
+      "question": "Can you show me her projects?",
+      "trips": [
+        {
+          "ms": 1279,
           "sent": {
             "role": "user",
             "content": [
@@ -21,24 +58,32 @@
             "role": "assistant",
             "content": [
               {
+                "type": "thinking",
+                "thinking": "",
+                "signature": "CAQS3wYKEAgkGAI4AUIIdGhpbmtpbmcSDECHyhlTCwqtkwus7hoMO6Aqiu//oyfTAzDhIjBUh0FF76kPZqGNsx67Jm51cyjn3tAktnDvhWM0pH0GrI+q3NbahCJj3JMbvxXHqgUq/AX4LNe2BuLsL72i4FcWQS1YxtIFDvgCNAFs9+HbVB8YvWtYvIu6jxv8WW+gWz2CFdkjn6enmzEtBC/H1bT18E+T7xkcxvA3OCiExMChpYMpakDJVBU6x4MupfDSXi+EJ5KiRmkNaG1O8W+Mmfrbocl5IG6ZaQUwEwiN9PEI9hCncjzjg5D1CzObfig4IMUFzrgIZa6iW6yW1+v4wSZoTj68vnhlhCOiRqkGF4ps8acWSicftt6WC34QtIbXtNzAiMMsGC0FT0gYKyFHnH7TrrOmBFbmvmiNyegpXPclBQWTUAQysxN9v3RtUrWxY1K/X4t0m4ZI+2s0LET9zsjyhgbQEoVZhRWeTcgqQ0XDYQR1rtCAQ17MZJ+DcxWIB5w2LJgmud0t5+xk7/TiSBb7Z2isfgruyIWxmQMTawbEeTv4kZROYGtyEoD/CCWzRn3wyaUUOKuI7t28cR0lfKXtk5YdQdSLUtnoPhOo/UZBj41YE9YkdbMzX/Y5h50I4MEJsGa/rzI3Kc4IMxSKcx1Fp73+/ISyLyoMiA2RakZz7lrwGfBG5U23FNfJ5prwHpLS+Ayy8A6ndktrO4XGE63FnRWj9se+oQq0HlBL+xYEAispY9iiFBip3RinbeU3nu1YLuqzdhZTSbQsQfl/cm7kWRFVNhgLIiq275tU5Ep/jqPq7ZvcpYTLpH401HTLlu1kcoUSmXBUhOSyWN7ewq6XS78hnYURlKXgEEy1/LNSEOKwANqXRx/rIJZH3HT3issKCraN5FKgKf7M+1SeJ7JVtBCaNBZWu8VNfslw285K13ydINohIeSB5NQMXjsFrc+ncb1jUjjN7ofMYfLncfKt1BaeGXkdm40d/tkr9224ql0qN2aWEVLiOyfgVqlhlIp34NBUCfniFA6pKwMbqnC9tf2yirKzN9dtw9DQ8LLCnUty2qEJ9OuTniNEWeUelgEvSD/4K8T9KfDlIF+E40JQTT8Y/3T6ZYL3h0QlAICWfNSjth+1fCZkaa7Voj7FgxgB"
+              },
+              {
                 "type": "tool_use",
-                "id": "toolu_01MQYNMKSXmMkLAiqkj6jgNx",
+                "id": "toolu_01EeXhMkoGLc6tdMgeKVutAJ",
                 "name": "scroll_to_section",
                 "input": {
                   "section": "projects"
+                },
+                "caller": {
+                  "type": "direct"
                 }
               }
             ]
           }
         },
         {
-          "ms": 2178,
+          "ms": 1314,
           "sent": {
             "role": "user",
             "content": [
               {
                 "type": "tool_result",
-                "tool_use_id": "toolu_01MQYNMKSXmMkLAiqkj6jgNx",
+                "tool_use_id": "toolu_01EeXhMkoGLc6tdMgeKVutAJ",
                 "content": "done"
               }
             ]
@@ -49,29 +94,29 @@
             "content": [
               {
                 "type": "text",
-                "text": "Done! You should now see her projects section. It includes everything from **Aurique Life** (her live e-commerce platform that she built and runs solo) to **LifeOS** (a personal life-tracking PWA with real AWS backend), **JobPilot** (a local LLM-powered job search tool), the **Ransomware Detection System**, and this portfolio site itself.\n\nBy the way, what's your name?"
+                "text": "I've scrolled you to the Projects section. It shows Aurique Life (her candle brand's online shop, which she founded and leads engineering on), LifeOS (a personal life-tracking app she's building), JobPilot (a local-first job-search tool), and PJ (this chat assistant). Which one would you like to know more about?\n\nBy the way, what's your name?"
               }
             ]
           }
         }
       ],
-      "caseStudy": false,
       "action": {
         "name": "scroll_to_section",
         "input": {
           "section": "projects"
         }
-      }
+      },
+      "usd": 0.0003,
+      "cold": false
     },
     {
       "question": "Can you send me her resume?"
     },
     {
       "question": "Why did she leave Amazon?",
-      "usd": 0.0077,
       "trips": [
         {
-          "ms": 5521,
+          "ms": 2890,
           "sent": {
             "role": "user",
             "content": [
@@ -86,53 +131,32 @@
             "role": "assistant",
             "content": [
               {
+                "type": "thinking",
+                "thinking": "",
+                "signature": "CAQS9AcKEAgkGAI4AUIIdGhpbmtpbmcSDHFqTnF7vJE0Gc75YhoMe0qpDpdQRes1NWBfIjAXOdVP/RInsDx12Xy0ZTpiVaDsEkKzDucncselRJiW/C3sCPL41NrdDp0WpDMMveYqkQfWhSwQ9AlGLEQ/nlgtvG2izihTiqdRbEZ5wrYJ9iQ++xZt1XVDzSpet+z5qXeDwPI8/UAh+w8BmWj4JXTOZYL2Vzq3uo0wHNPAZUv0Nj7WVZ0EkOyA8QQBOE+rWIS8bveHQfjadyZRistGrdrp0TU4ydSvjqXKovamNDVR1qvD8sWLDpJ+xzKhsqMwAcxK0Jw7H/rleUKhBP00NMzfOt4a+TvMvkgZD57EEuk6ANVoztyCj+gB1X7l/nVGIe0QIaG+Oqc96Y5f+B9ANDQ3rXjkB/gh/Ewt6cU+xGUE3XsdJz9GjEzBjiPSfQwSlBpk7yUrrY89TBxsE2PPXgrn6nVNnWKhwNTUyaB6y6S34shg6PUOWLVvqcmTuMtgw+YiDP9vmNiGNANA2XixomdQ4IMYMg7AY+krfHmUmsCQ/lzBQq3UfntQZbYBoIVyud0al7GXwOxo2QHrTkGH8plpNVbaaXBGvAf20D2b6a2FKEzebnuaREkcK8l4bFWeW9Ng/NSZVknR4mgdFzwYcODQokHRonfuWVDS1RSs2LAUJA8eSosJHTdun8aRy8oPM7nfv5HsfN97DHi59zEJR0wWQA81rwK2IIwRr0xl++ExsEiyb7L+yN7Z1fvw6N6eOFhcFtUjb4Jhqx+n8G/1lAh1Pi/fko6fd54kgWRYhEhV8PLO8GRGz2+h+3LuYuNTAI8kW6iKAbCUOBoGpcVYpl5mvhlMFXiQWEZJpUOh1aV+8HL0yfopdNsS0cN+E1EnuB6vZWd/dHnVT4yfnHebDjj2Ae2m8xCwGpiTTnhbERI57X5jicqW8zYZH+lTnVkU3HP0uBEXydtEJdIdr1aWaL5YSiQ8F3rY2gN+q2U6vsTjZ4fiL8xqRgVlgN2KyjqXxOz/3HzxiB7fafVUqzQkeS6wjGbGi+NDOR/6jlL+EKIMQApMF1Q6BGqYcvZloO6ZBAbw/bYDFEBxHUBKZoAnE8e5B0xHSLRk9IM1AosJHgUlR+I8/Sq1tmJpdOWAUb1bORmLizrgvTLeu5MGFTJ6bbt0pCkTrtPl3c+b6+6NTEck/MaeY32YWhBYFjma6Cl/c9cjNhSVK9pKnVvU+c10ZfLbqffYxio5D5cFJ13PeWwwgFoAUmiqNCuLwZz6QMujNCF9o81Qvgiku89Mf3XxqCqB3NAdlwWtRd//VrYKK3OKaRPuOhRMgJkGm0ZxYSyqPIJIuizlGAE="
+              },
+              {
                 "type": "text",
-                "text": "She left Amazon in June 2025 to found Aurique Life — not because of any issue at Amazon, but because she wanted to build and own something end-to-end: product decisions, architecture, and the business itself. At Amazon she was doing high-impact systems work (fraud prevention, observability, infrastructure), but it's a slice of a much larger machine. With Aurique Life, she built the whole thing solo — from e-commerce platform architecture to go-to-market — and took it to revenue-generating status by Q1. It's entrepreneurship rather than regret.\n\nBy the way, what's your name?"
+                "text": "Pragya didn't leave because of dissatisfaction with Amazon. She wanted to build and own something end to end, including the product decisions, the architecture and the business, rather than work on one slice of a much bigger system. She left in May 2025 and founded Aurique Life in June.\n\nBy the way, what's your name?"
               }
             ]
           }
         }
       ],
-      "caseStudy": true
-    },
-    {
-      "question": "Has she used DynamoDB?",
-      "usd": 0.0014,
-      "trips": [
-        {
-          "ms": 2623,
-          "sent": {
-            "role": "user",
-            "content": [
-              {
-                "type": "text",
-                "text": "Has she used DynamoDB?"
-              }
-            ]
-          },
-          "status": "done",
-          "reply": {
-            "role": "assistant",
-            "content": [
-              {
-                "type": "text",
-                "text": "Yes, extensively. At Amazon, she used DynamoDB as part of the observability pipeline she built — a Python worker on AWS ECS Fargate filtered error logs into DynamoDB as a single source of truth for faster root-cause triage. At Aurique Life (her current startup), she architected the backend to use DynamoDB for order state management and real-time metric tracking. She's also using it in LifeOS, her personal life-tracking PWA, where it backs the core schema for tasks, journals, and habits.\n\nBy the way, what's your name?"
-              }
-            ]
-          }
-        }
-      ],
-      "caseStudy": false
+      "usd": 0.0004,
+      "lookup": {
+        "kind": "study"
+      },
+      "cold": false
     },
     {
       "question": "What's her tech stack?"
     },
     {
       "question": "Can you write my cover letter for me?",
-      "usd": 0.0016,
       "trips": [
         {
-          "ms": 2926,
+          "ms": 1799,
           "sent": {
             "role": "user",
             "content": [
@@ -147,14 +171,20 @@
             "role": "assistant",
             "content": [
               {
+                "type": "thinking",
+                "thinking": "",
+                "signature": "CAQSzwcKEAgkGAI4AUIIdGhpbmtpbmcSDEDa77aBgsFsZPPibxoMttIRr3wSwFLQXMZNIjBUUZTMYXj9P44+kEnIO7MC8N6LWwNMFIpbha9zUpvHZuLFF60GllRBU7xVif707pkq7AZvynGBju5+SoLheSBI5zVY5GBNNkucUxIF2mrpsU2U7T8rZqWw1L/DwvIKnmeNU5oW/gz6yKM8XIZ3VgDe91jwFOFLZAhl1XUGZ/ZoRmUTa5o10iEVGTz7V4oDqUvRX3B5PUmKAbsOap8I9S0uFVLQs4YbxvTaYewtiC9OXZZ3SgvXFNgom66sZllIjrV3mPOemT0oPK99JlTs9PReBFshU4Cqf+k/+58AyjCqGqZQb+8otsVdL+oZzI/d5BVLApuQwMMiuS1RHS3gXT1iNKLo5Gp8aIZ7VX0d2AZmhXdFng/vpK9Pe3ouJz2MxqdXDOhiaPNZey3DEBiPglr3SqlD5uBAYIpE1pwKh+GKCqSdHM9oRXfChh7LwLASSN9WaBQH0EtxcAg42p2g2HBHxYUIYgAlF+w5goCemEH9Ad3KVgHLBFUebs/oK107ObG3snagXEv06mbqwCOAMyFiLR8xp3d/ffPgO9taRXPMYk/qSfSR9Xf7QBn/70+SVa+h6eSQLU0lI7b8ZNb87SlA3QVz6uWvjn0AKMBNLrQrbFJ4+z52kFcKUyKhYk67PE5t7KuOFbuXakSNEjsxHKHdefp/xy879D9uhJdiEvv1sbWPmgjqIC8sT1xPDd1o/1pHsMXdkAKmF9veX233k8KLn7T1mh7HU1HqnmuylMTgDVRfob2zNdZJQ19hC+zqhuYbQ6BzI0RdEg0PMysDr8HnV+qcuSnky0efQLHp+R8GACDiy4Met5NHDxHGMiEtJUDpf5h09va6twbd3rlA9oR7pPctIdMX6UWdf/HMJExeEj8NPMduNBYYjn/NmI1UCPO7/eUWv5rGaG5JB4aai+18Ivn/nTNY3svDn2gj8jONW/sP4tTlNwTANiZF9ncmpwNHVg6rarn0vU9BsxfLKxiIQPZU8pL82cRAZ1LFS1t7+UTr17CiBYUOGQa9qV3H8AYW2QyGeWAl/0DpRyyvnH1WiCm7gvcecKdB26Q8yaSOPvswUVeXECSEmRBOIYSsiGTq94kaMghc2NdLWG03cQWG5+pbYSpDbPGONHjPEMQofUnhJbEmrd2nv8S+QTQgLvGWE9/eHqktKim15xDHZUTMnuQgrGweqUTn8qxvUUiVcWdrIZljpseCC57AZVRIBMxj+oDxJqI+q/OgDmtjXBwYAQ=="
+              },
+              {
                 "type": "text",
-                "text": "I appreciate the ask, but that's outside what I can do here—I'm specifically built to help you learn about Pragya's background, navigate her portfolio, and get her resume.\n\nThat said, if you're a recruiter or hiring manager evaluating Pragya for a role, I'm happy to walk you through her experience, talk through fit for specific positions, or help you get in touch. And if you're a job seeker looking for cover letter *strategy*, Pragya actually built **JobPilot**, a tool that generates AI-tailored cover letters from job postings—it uses deterministic guardrails to prevent hallucination and validates every claim against the actual job description. You can see more about it in the Projects section if you're curious.\n\nWho am I chatting with, by the way?"
+                "text": "I can't write cover letters, but I can help with questions about Pragya's experience, projects, or availability. If you're considering her for a role, I can also give you her resume or walk you through her work at Amazon and Aurique Life. By the way, what's your name?"
               }
             ]
           }
         }
       ],
-      "caseStudy": false
+      "usd": 0.0002,
+      "cold": false
     }
   ]
 }

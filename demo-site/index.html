@@ -17,6 +17,7 @@
 <meta name="theme-color" content="#23483F">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/sofia-sans-extra-condensed-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/sofia-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 <script type="module" src="board.js"></script>
 </head>
@@ -34,7 +35,10 @@
 
 <header class="intro">
   <h1>Ask PJ a question and watch where the call goes</h1>
-  <p>PJ is the chatbot on <a href="https://www.pragyakumari.com/">my portfolio</a>. It answers recruiters' questions about my work. Some of those questions go to an AI model and some never need one. Pick one, or type your own.</p>
+  <div>
+    <p>PJ is the chatbot on <a href="https://www.pragyakumari.com/">my portfolio</a>. It answers recruiters' questions about my work. Some of those questions go to an AI model and some never need one. Pick one, or type your own.</p>
+    <p class="try">Two to try first: <button type="button" data-try="What's her tech stack?">What's her tech stack?</button> never reaches the AI, and <button type="button" data-try="Can you write my cover letter for me?">Can you write my cover letter for me?</button> is one PJ turns down.</p>
+  </div>
 </header>
 
 <main>
@@ -66,7 +70,7 @@
         </li>
         <li class="line" data-line="study">
           <span class="jack" data-jack="study-in" aria-hidden="true"></span>
-          <div class="strip"><strong>Case studies</strong><span>Longer notes Claude can ask for</span></div>
+          <div class="strip"><strong>My notes</strong><span>Case studies and documents</span></div>
           <span class="lamp" aria-hidden="true"></span>
         </li>
         <li class="line" data-line="browser">
@@ -84,30 +88,47 @@
     </article>
   </section>
 
-  <section class="note">
+  <nav class="note contents" aria-label="On this page">
+    <h2>How it's built</h2>
+    <div class="prose">
+      <ul>
+        <li><a href="#lines">What each line does</a></li>
+        <li><a href="#cost">Why the AI doesn't answer everything</a></li>
+        <li><a href="#limits">Keeping strangers from running up my bill</a></li>
+        <li><a href="#outage">The day it broke and my dashboard looked fine</a></li>
+        <li><a href="#cannot">What PJ can't do</a></li>
+        <li><a href="https://github.com/pragya0905/pragya-portfolio">Read the code on GitHub</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <section class="note" id="lines">
     <h2>What each line does</h2>
     <div class="prose">
       <h3 class="cord-red">Word rules</h3>
       <p>Your browser checks the question first, before anything is sent for an answer. If it contains "resume", "CV" or "tech stack", PJ gives a fixed reply on the spot.</p>
       <p>It's a blunt tool. Ask the live chatbot "Did she resume her studies?" and it will offer you my resume.</p>
       <h3 class="cord-mustard">Claude</h3>
-      <p>Everything else goes to a small program on AWS Lambda. It sends your question to Claude Haiku 4.5, along with a file I wrote about my jobs, projects and skills. If you ask why I did something, Claude can request one of five longer case studies before it answers.</p>
+      <p>Everything else goes to a small program on AWS Lambda. It sends your question to Claude Haiku 5.5, along with a file I wrote about my jobs, projects and skills. That file is only a summary.</p>
+      <h3 class="cord-mustard">My notes</h3>
+      <p>When a question needs more detail, Claude asks my server to look it up. For five common "why" questions, I've written a case study. For how my projects work, it searches five of my project documents, cut into about 130 short passages.</p>
+      <p>The search goes by meaning, so "Is my data private in LifeOS?" can find a passage that never uses the word "private". Each passage was turned into a list of numbers that stands for what it says (an embedding). Your question gets the same treatment, and my server sends Claude the five passages that sit closest (a vector search). Claude then answers from those. The usual name for this is retrieval-augmented generation, or RAG.</p>
       <h3 class="cord-blue">Your browser</h3>
       <p>Claude can't scroll your screen or download a file. When it wants to, my server passes the request back to your browser. The browser does the job and reports back, and then Claude finishes its reply (client-side tool use). That's why "Can you show me her projects?" takes two trips.</p>
     </div>
   </section>
 
-  <section class="note">
+  <section class="note" id="cost">
     <h2>Why the AI doesn't answer everything</h2>
     <div class="prose">
-      <p>A word rule answers in under a millisecond and costs nothing. In the calls I recorded, Claude took between 2.6 and 5.5 seconds and cost between $0.0014 and $0.0077. Here are those calls, with each cord cut to its cost.</p>
+      <p>A word rule answers in under a millisecond and costs nothing. In the calls I recorded, Claude took between 1.8 and 3.3 seconds and cost between $0.0002 and $0.0005. Here are those calls, with each cord cut to its cost.</p>
       <ul class="costs" id="costs"></ul>
-      <p>The Amazon question was the most expensive, partly because I asked it first. Claude had to read my whole file at full price. For the next five minutes, each call could reuse that reading at a tenth of the cost (prompt caching).</p>
-      <p>I chose a small, cheap model because the answers are already in the file. Its job is to find the right part and say it clearly.</p>
+      <p>The first two cost the most because Claude had to look something up and read it before answering. All four were cheap for another reason. Someone had asked PJ a question a few minutes earlier, so Claude could reuse its reading of my file at a tenth of the price (prompt caching). After five quiet minutes, the next question pays full price for that reading, which adds about $0.001.</p>
+      <p>I chose a small, cheap model because the answers are already in my file and notes. Its job is to find the right part and say it clearly.</p>
     </div>
   </section>
 
-  <section class="note">
+  <section class="note" id="limits">
     <h2>Keeping strangers from running up my bill</h2>
     <div class="prose">
       <p>Anyone can use PJ without logging in, and I pay for every AI answer. Three things keep that under control.</p>
@@ -120,7 +141,7 @@
     </div>
   </section>
 
-  <section class="note">
+  <section class="note" id="outage">
     <h2>The day it broke and my dashboard looked fine</h2>
     <div class="prose">
       <p>When I moved my portfolio to its own domain, I forgot to add the new address to the approved list. Browsers started throwing away every AI answer.</p>
@@ -133,11 +154,12 @@
     </div>
   </section>
 
-  <section class="note">
+  <section class="note" id="cannot">
     <h2>What PJ can't do</h2>
     <div class="prose">
       <p>It won't remember you. The conversation lives in your browser tab and is sent along with each question. Close or reload the tab and PJ starts fresh. I do keep a log of questions and answers, so I can see what people ask.</p>
-      <p>It doesn't search through documents. Everything it knows fits in one file, which I update by hand. That file has already fallen behind my portfolio once, and when that happens PJ is out of date too. The clean fix would be to generate it from my portfolio's data each time I publish, so the two can't drift apart.</p>
+      <p>It only knows what I've written down. The documents cover four projects: LifeOS, JobPilot, my portfolio and PJ itself. Everything else is in files that I update by hand, and they've already fallen behind my portfolio once. The clean fix would be to generate them from my portfolio's data each time I publish, so nothing can drift apart.</p>
+      <p>It can still get a detail wrong, even with the right passage in front of it. If something matters to you, check it with me.</p>
     </div>
   </section>
 </main>
@@ -145,12 +167,13 @@
 <footer>
   <h2>I'm Pragya Kumari, and I'm open to <span class="together">full-stack</span>, cloud and AI engineering roles</h2>
   <div>
-    <p>I built PJ on my own, with React, Node.js, AWS Lambda, API Gateway, DynamoDB and the Claude API. Before starting my own company, Aurique Life, I was a software engineer at Amazon.</p>
+    <p>I built PJ on my own, with React, Node.js, AWS Lambda, API Gateway, DynamoDB, Amazon Bedrock, S3 Vectors and the Claude API. Before starting my own company, Aurique Life, I was a software engineer at Amazon.</p>
     <ul>
       <li><a href="https://www.pragyakumari.com/resume/Pragya_Kumari_Resume.pdf">Resume (PDF)</a></li>
       <li><a href="https://www.pragyakumari.com/">Portfolio</a></li>
       <li><a href="https://www.linkedin.com/in/pragya58/">LinkedIn</a></li>
       <li><a href="https://github.com/pragya0905">GitHub</a></li>
+      <li><a href="https://github.com/pragya0905/pragya-portfolio">PJ's code</a></li>
     </ul>
   </div>
 </footer>
