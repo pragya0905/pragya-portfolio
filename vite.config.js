@@ -1,24 +1,21 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
-import tailwindcss from '@tailwindcss/vite'
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+
+// PJ's server only accepts browsers on the real sites, so local previews reach
+// it through this address instead. Questions asked locally cost the same as real ones.
+const proxy = {
+  "/chat-api": {
+    target: "https://sqhjzyzhw2.execute-api.ap-southeast-2.amazonaws.com",
+    changeOrigin: true,
+    rewrite: () => "/chat",
+    configure: (server) => server.on("proxyReq", (request) => request.removeHeader("origin")),
+  },
+};
 
 // https://vite.dev/config/
-export default defineConfig({
-  plugins: [react(), tailwindcss()],
-  build: {
-    rollupOptions: {
-      output: {
-        // tsParticles' engine loads its own plugins (move, interactivity,
-        // blend modes, shape drawing, etc.) via internal dynamic import()
-        // calls, which Rollup splits into ~8 separate chunks by default —
-        // each one only requested after the previous resolves, adding a
-        // visible sequential-network-waterfall delay before the particle
-        // background actually renders. Forcing them into one chunk turns
-        // that into a single request loaded alongside the main bundle.
-        manualChunks(id) {
-          if (id.includes('tsparticles')) return 'tsparticles'
-        },
-      },
-    },
-  },
-})
+export default defineConfig(({ mode }) => ({
+  plugins: [react()],
+  define: mode === "development" ? { "import.meta.env.VITE_CHAT_API": JSON.stringify("/chat-api") } : {},
+  server: { proxy },
+  preview: { proxy },
+}));

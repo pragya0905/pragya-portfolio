@@ -10,6 +10,9 @@ lerna-debug.log*
 node_modules
 dist
 dist-demo
+dist-local
+dist-prerender
+dist-local-prerender
 dist-ssr
 *.local
 

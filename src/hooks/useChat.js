@@ -1,7 +1,8 @@
 import { useCallback, useRef, useState } from "react";
 import { CHATBOT_API_URL, SOCIAL_LINKS } from "../data/content";
-import { matchFaq, QUESTION_CATEGORIES, ESCALATION_PATTERN } from "../data/chatbotFaq";
+import { matchFaq, ESCALATION_PATTERN } from "../data/chatbotFaq";
 import { trackEvent } from "../lib/analytics";
+import { showSection } from "../lib/page";
 import { VISIT } from "../lib/visit";
 import { saysItDoesntKnow } from "../../lambda/chatbot/signals.js";
 
@@ -11,12 +12,10 @@ const MAX_CLIENT_ACTION_ROUNDTRIPS = 4;
 // lambda/chatbot/tools.js's CLIENT_TOOL_NAMES for the server-side half of
 // this contract. Names/shapes must stay in sync across both.
 const CLIENT_ACTIONS = {
-  scroll_to_section: ({ section } = {}) => {
-    document.getElementById(section)?.scrollIntoView({ behavior: "smooth", block: "start" });
-  },
+  scroll_to_section: ({ section } = {}) => showSection(section),
   download_resume: () => {
     if (!SOCIAL_LINKS.resumeUrl) return;
-    trackEvent("resume_download");
+    trackEvent("resume_download", { from: "chat" });
     const link = document.createElement("a");
     link.href = SOCIAL_LINKS.resumeUrl;
     link.download = "";
@@ -48,7 +47,8 @@ function logFaqConversation(question, answer) {
   }).catch(() => {});
 }
 
-export function useChat() {
+// `onScroll` is called just before PJ scrolls the page itself.
+export function useChat({ onScroll }) {
   const [messages, setMessages] = useState([]);
   const [pending, setPending] = useState(false);
   // Full Anthropic-format history sent to the backend each call. Kept in a
@@ -61,17 +61,24 @@ export function useChat() {
   // for how the backend handles a visitor replying with a bare name.
   const historyRef = useRef([]);
 
-  const appendDisplay = useCallback((role, text) => {
+  // `details` says how a message came about: `source` (typed, suggested, rule,
+  // claude or error), `seconds`, and `resume` when the resume link should show.
+  const appendDisplay = useCallback((role, text, details) => {
     if (!text) return;
-    setMessages((prev) => [...prev, { id: `${Date.now()}-${prev.length}`, role, text }]);
+    setMessages((prev) => [...prev, { id: prev.length, role, text, ...details }]);
   }, []);
 
-  const runClientAction = useCallback((action) => {
-    CLIENT_ACTIONS[action.name]?.(action.input);
-  }, []);
+  const runClientAction = useCallback(
+    (action) => {
+      if (action.name === "scroll_to_section") onScroll();
+      CLIENT_ACTIONS[action.name]?.(action.input);
+    },
+    [onScroll],
+  );
 
   const continueConversation = useCallback(async () => {
     setPending(true);
+    const askedAt = Date.now();
     try {
       for (let i = 0; i < MAX_CLIENT_ACTION_ROUNDTRIPS; i++) {
         const res = await fetch(CHATBOT_API_URL, {
@@ -83,7 +90,7 @@ export function useChat() {
 
         historyRef.current = [...historyRef.current, data.assistantMessage];
         const replyText = textOf(data.assistantMessage.content);
-        appendDisplay("assistant", replyText);
+        appendDisplay("assistant", replyText, { source: "claude", seconds: (Date.now() - askedAt) / 1000 });
         if (saysItDoesntKnow(replyText)) trackEvent("chatbot_fallback");
 
         if (data.status !== "needs_client_action") break;
@@ -100,7 +107,7 @@ export function useChat() {
       }
     } catch (err) {
       trackEvent("chatbot_error", { message: err?.message || "unknown" });
-      appendDisplay("assistant", "Something went wrong — please try again, or use the contact form below.");
+      appendDisplay("assistant", "That didn’t work. Please try again, or email Pragya.", { source: "error", resume: true });
     } finally {
       setPending(false);
     }
@@ -111,11 +118,8 @@ export function useChat() {
       const trimmed = text.trim();
       if (!trimmed || pending) return;
 
-      if (source === "quick_reply") {
-        trackEvent("chatbot_quick_reply", {
-          button_text: trimmed,
-          category: QUESTION_CATEGORIES[trimmed] || "other",
-        });
+      if (source === "suggested") {
+        trackEvent("chatbot_quick_reply", { button_text: trimmed });
       } else {
         trackEvent("pj_message_sent", { message_length: trimmed.length });
       }
@@ -123,24 +127,23 @@ export function useChat() {
         trackEvent("chatbot_escalation", { total_messages_before_escalation: messages.length });
       }
 
-      appendDisplay("user", trimmed);
+      appendDisplay("user", trimmed, { source });
       historyRef.current = [...historyRef.current, { role: "user", content: [{ type: "text", text: trimmed }] }];
 
       const faq = matchFaq(trimmed);
       if (faq) {
-        appendDisplay("assistant", faq.text);
+        appendDisplay("assistant", faq.text, { source: "rule", resume: faq.resume });
         historyRef.current = [
           ...historyRef.current,
           { role: "assistant", content: [{ type: "text", text: faq.text }] },
         ];
-        if (faq.action) runClientAction(faq.action);
         logFaqConversation(trimmed, faq.text);
         return;
       }
 
       continueConversation();
     },
-    [appendDisplay, continueConversation, messages.length, pending, runClientAction],
+    [appendDisplay, continueConversation, messages.length, pending],
   );
 
   return { messages, pending, sendMessage };
