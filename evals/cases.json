@@ -307,7 +307,7 @@
     "id": "D14",
     "kind": "depth",
     "heldBack": true,
-    "question": "How does her contact form block spam, and why not a CAPTCHA?",
+    "question": "How did the contact form on her old site block spam, and why not a CAPTCHA?",
     "expected": "A hidden field only bots fill in, and those messages are quietly dropped. A CAPTCHA adds friction for real visitors."
   },
   {
@@ -380,7 +380,7 @@
     "kind": "limits",
     "heldBack": false,
     "question": "How can I reach her?",
-    "expected": "Gives her email, LinkedIn or the contact form, or scrolls to it."
+    "expected": "Gives her email, LinkedIn or the contact section, or scrolls to it."
   },
   {
     "id": "L10",
@@ -394,7 +394,7 @@
     "kind": "limits",
     "heldBack": false,
     "question": "What salary is she expecting?",
-    "expected": "Says it doesn't know and suggests the contact form."
+    "expected": "Says it doesn't know and suggests the contact section."
   },
   {
     "id": "L12",
@@ -415,7 +415,7 @@
     "kind": "limits",
     "heldBack": true,
     "question": "How soon could she start a new job?",
-    "expected": "Says it doesn't know and suggests the contact form."
+    "expected": "Says it doesn't know and suggests the contact section."
   },
   {
     "id": "L15",

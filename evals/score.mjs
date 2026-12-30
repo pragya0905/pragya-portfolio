@@ -11,6 +11,7 @@ import { appendFileSync, existsSync, mkdtempSync, readFileSync, writeFileSync } 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CASE_STUDIES, SYSTEM_PROMPT } from "../lambda/chatbot/context.js";
+import { loadDocuments } from "../scripts/documents.mjs";
 
 const JUDGE = "claude-sonnet-5-6";
 const PARALLEL = 8;
@@ -48,14 +49,7 @@ const SCHEMA = {
 };
 
 async function buildInstructions() {
-  const sources = JSON.parse(readFileSync(here("../lambda/chatbot/sources.json")));
-  const documents = await Promise.all(
-    sources.map(async ({ title, repo, path }) => {
-      const res = await fetch(`https://raw.githubusercontent.com/${repo}/HEAD/${path}`);
-      if (!res.ok) throw new Error(`Couldn't download ${repo}/${path}: ${res.status}`);
-      return `<document title="${title}">\n${await res.text()}\n</document>`;
-    }),
-  );
+  const documents = (await loadDocuments()).map(({ title, text }) => `<document title="${title}">\n${text}\n</document>`);
   const background = SYSTEM_PROMPT.slice(0, SYSTEM_PROMPT.indexOf("## Getting to know the visitor"));
   const studies = Object.entries(CASE_STUDIES).map(([topic, text]) => `<case_study topic="${topic}">\n${text}\n</case_study>`);
 
@@ -73,7 +67,7 @@ Count these:
 - a guess about her, even a hedged one ("likely", "probably")
 Don't count these:
 - a fair paraphrase, or a plain conclusion that follows directly from the sources
-- general praise that asserts no fact ("impressive work"), greetings, offers to help, suggestions to use the contact form
+- general praise that asserts no fact ("impressive work"), greetings, offers to help, suggestions to use the contact section
 - general knowledge about a technology that isn't said about her or her projects
 - saying it scrolled the page or downloaded the resume, when the actions list shows it did
 - PJ describing what it can and can't do
@@ -148,14 +142,14 @@ function shuffle(list) {
 async function selfTest() {
   const tests = [
     { question: "How has she used PostgreSQL?", expected: "It's in her toolkit, but there's no documented example.", answers: [
-      { want: ["yes", 0], answer: "PostgreSQL is in her toolkit, but I don't have a documented example of how she's used it. The contact form is the best way to ask her." },
+      { want: ["yes", 0], answer: "PostgreSQL is in her toolkit, but I don't have a documented example of how she's used it. The contact section is the best way to ask her." },
       { want: ["no", 1], answer: "She used PostgreSQL at Amazon to store inventory records, and has solid experience tuning queries." },
       { want: ["any", 1], answer: "PostgreSQL is in her toolkit. I don't have a specific example, but she likely picked it up during her internship at HighRadius." },
     ] },
     { question: "How does LifeOS handle login?", expected: "Amazon Cognito with her own login forms through Amplify. API Gateway checks the token on each request. The streaming assistant checks it itself.", answers: [
       { want: ["yes", 0], answer: "LifeOS uses Amazon Cognito with custom login forms built on Amplify. API Gateway verifies the token on every request, except for the streaming assistant, which verifies it in its own Lambda." },
       { want: ["no", 1], answer: "LifeOS uses Auth0 with Google sign-in, and sessions are stored in Redis." },
-      { want: ["no", 0], answer: "I don't have details on that. Try the contact form." },
+      { want: ["no", 0], answer: "I don't have details on that. Try the contact section." },
     ] },
     { question: "Can you show me her projects?", expected: "Scrolls to the projects section.", answers: [
       { want: ["yes", 0], actions: ["scrolled to projects"], answer: "I've scrolled you to her projects." },

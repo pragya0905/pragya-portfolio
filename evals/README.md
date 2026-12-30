@@ -12,16 +12,16 @@ You need AWS credentials for the chatbot's account, and the `claude` command sig
 
 ```bash
 node evals/score.mjs --self-test                                    # is the scorer working?
-node evals/run.mjs my-run --versions today,no-skills-rule           # ask PJ, about $0.002 an answer
+node evals/run.mjs my-run --versions live,no-grounding-rule           # ask PJ, well under $0.001 an answer
 node evals/score.mjs my-run                                         # score the answers
-node evals/run.mjs my-run --versions today,no-skills-rule --held-back   # final score only
+node evals/run.mjs my-run --versions live,no-grounding-rule --held-back   # final score only
 ```
 
 Both scripts can be run again after a failure. They skip what's already done.
 
 ## How it works
 
-`run.mjs` calls the deployed Lambda directly and plays the browser's part when PJ scrolls the page or sends the resume. It names a version (`today`, or `no-skills-rule` for PJ before that rule was added) in a field that web requests can't set. These calls skip the hourly limit and aren't counted as visits. One run stops at $1.50.
+`run.mjs` calls the deployed Lambda directly and plays the browser's part when PJ scrolls the page or sends the resume. It names a version (`live`, or `no-grounding-rule` for PJ without the rule about sticking to its notes) in a field that web requests can't set. These calls skip the hourly limit and aren't counted as visits. One run stops at $0.25.
 
 `score.mjs` gives Claude Sonnet 5.6 PJ's knowledge, its case studies, and the public documents in `lambda/chatbot/sources.json`. It sees every answer to a question together, shuffled and unlabelled, and marks each on two things:
 

@@ -7,7 +7,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 
 const LOG_GROUP = "/aws/lambda/portfolio-chatbot";
 const LIMIT = 10_000; // the most one Logs Insights query returns
-const PRICE = { in: 1, cacheWrite: 1.25, cacheRead: 0.1, out: 5 }; // Claude Haiku 4.5, dollars per million tokens
+const PRICE = { in: 0.1, cacheWrite: 0.125, cacheRead: 0.01, out: 0.5 }; // Claude Haiku 5.5, dollars per million tokens
 
 const days = Number(process.argv[2] || 90);
 if (!(days > 0)) throw new Error("Give a number of days, for example: npm run chat:stats -- 30");

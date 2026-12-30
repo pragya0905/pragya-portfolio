@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Asks the deployed chatbot the test questions and saves every answer.
-//   node evals/run.mjs <run-name> --versions today,no-skills-rule [--repeats 3] [--only F1,S2] [--held-back]
+//   node evals/run.mjs <run-name> --versions live,no-grounding-rule [--repeats 3] [--only F1,S2] [--held-back]
 // Safe to run again: answers already saved are kept, and failed ones are retried.
 import { execFile } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -11,7 +11,7 @@ import { parseArgs, promisify } from "node:util";
 const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
-    versions: { type: "string", default: "today" },
+    versions: { type: "string", default: "live" },
     repeats: { type: "string", default: "3" },
     only: { type: "string" },
     "held-back": { type: "boolean", default: false },
@@ -20,8 +20,8 @@ const { values, positionals } = parseArgs({
 const [name] = positionals;
 if (!name) throw new Error("Name the run, for example: node evals/run.mjs baseline");
 
-const PRICE = { in: 1, cacheWrite: 1.25, cacheRead: 0.1, out: 5 }; // Claude Haiku 4.5, dollars per million tokens
-const MAX_DOLLARS = 1.5; // for one run
+const PRICE = { in: 0.1, cacheWrite: 0.125, cacheRead: 0.01, out: 0.5 }; // Claude Haiku 5.5, dollars per million tokens
+const MAX_DOLLARS = 0.25; // for one run
 const PARALLEL = 4; // the live chatbot shares this function and API key
 const MAX_TRIPS = 4;
 
@@ -63,13 +63,14 @@ async function invoke(job, trip, messages) {
 // Plays the browser's part: carry out the action, say so, let Claude finish.
 async function ask(job) {
   const messages = [{ role: "user", content: [{ type: "text", text: job.question }] }];
-  const record = { ...job, answer: "", actions: [], tools: [], ms: 0, dollars: 0, stopReasons: [] };
+  const record = { ...job, answer: "", actions: [], tools: [], found: [], ms: 0, dollars: 0, stopReasons: [] };
   for (let trip = 0; trip < MAX_TRIPS; trip++) {
     const begin = Date.now();
     const { result, stats } = await invoke(job, trip, messages);
     record.ms += Date.now() - begin;
     record.dollars += cost(stats.tokens);
     record.tools.push(...stats.tools);
+    record.found.push(...stats.found);
     record.stopReasons.push(stats.stopReason);
     const text = result.assistantMessage.content.filter((b) => b.type === "text").map((b) => b.text).join("\n");
     record.answer = [record.answer, text].filter(Boolean).join("\n\n");

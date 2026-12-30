@@ -1,7 +1,8 @@
 import { DynamoDBClient, UpdateItemCommand } from "@aws-sdk/client-dynamodb";
 import { converse, textResponse } from "./agent.mjs";
 import { saysItDoesntKnow } from "./signals.js";
-import { SYSTEM_PROMPT, PROMPT_WITHOUT_SKILLS_RULE } from "./context.js";
+import { PROMPT_GROUNDED, PROMPT_WITH_SEARCH } from "./context.js";
+import { SEARCH_TOOL, TOOLS } from "./tools.js";
 
 const ddb = new DynamoDBClient({});
 const RATE_LIMIT_TABLE = process.env.RATE_LIMIT_TABLE || "portfolio-chatbot-ratelimit";
@@ -10,8 +11,17 @@ const MAX_LOGGED_QUESTION = 500;
 const MAX_LOGGED_ANSWER = 2000;
 const VISIT_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
-// Which PJ a test run talks to (evals/run.mjs).
-const EVAL_PROMPTS = { today: SYSTEM_PROMPT, "no-skills-rule": PROMPT_WITHOUT_SKILLS_RULE };
+const ALL_TOOLS = [...TOOLS, SEARCH_TOOL];
+
+// What visitors get.
+const LIVE = { system: PROMPT_GROUNDED, tools: ALL_TOOLS };
+
+// Which PJ a test run talks to (evals/run.mjs). All of them use the current
+// model, so runs from before 30 December 2026 (Claude Haiku 4.5) can't be repeated.
+const EVAL_VERSIONS = {
+  live: LIVE,
+  "no-grounding-rule": { system: PROMPT_WITH_SEARCH, tools: ALL_TOOLS },
+};
 
 const JSON_HEADERS = { "content-type": "application/json" };
 
@@ -25,9 +35,9 @@ export const handler = async (event) => {
   // can't get here: API Gateway builds the event itself, and nothing in a web
   // request can add a top-level field to it. Errors are left to surface.
   if (event.evalVersion && !event.requestContext) {
-    const prompt = EVAL_PROMPTS[event.evalVersion];
-    if (!prompt) throw new Error(`Unknown version: ${event.evalVersion}`);
-    return converse(event.messages, prompt);
+    const version = EVAL_VERSIONS[event.evalVersion];
+    if (!version) throw new Error(`Unknown version: ${event.evalVersion}`);
+    return converse(event.messages, version);
   }
 
   const method = event.requestContext?.http?.method;
@@ -68,7 +78,7 @@ export const handler = async (event) => {
       headers: JSON_HEADERS,
       body: JSON.stringify(
         textResponse(
-          "I'm getting a lot of messages right now — please try again in a bit, or use the contact form below.",
+          "That's a lot of questions for one hour. Please try again later, or email Pragya.",
         ),
       ),
     };
@@ -82,7 +92,7 @@ export const handler = async (event) => {
 
   try {
     const startedAt = Date.now();
-    const { result, stats } = await converse(messages);
+    const { result, stats } = await converse(messages, LIVE);
     const answer = textOf(result.assistantMessage);
     logConversation({
       ...visitDetails(event, body),
@@ -103,7 +113,7 @@ export const handler = async (event) => {
       statusCode: 200,
       headers: JSON_HEADERS,
       body: JSON.stringify(
-        textResponse("Something went wrong on my end — try again, or reach out through the contact form below."),
+        textResponse("Something went wrong on my end. Please try again, or email Pragya."),
       ),
     };
   }
