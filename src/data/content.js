@@ -2,7 +2,7 @@
 // so a change to the words in src/components usually needs the same change there.
 export const SOCIAL_LINKS = {
   email: "kmpragya052000@gmail.com",
-  resumeUrl: "/resume/Pragya_Kumari_Resume.pdf",
+  resumeUrl: "/resume/Pragya_Kumari_Software_Engineer_Resume.pdf",
 };
 
 // Local previews go through Vite's proxy (vite.config.js), because PJ's server
